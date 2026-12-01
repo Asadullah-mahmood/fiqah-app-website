@@ -40,11 +40,40 @@ export const QURAN_SAMPLES: QuranVerseSample[] = [
     id: 4,
     surahName: 'Al-Baqarah',
     surahArabic: 'سُورَةُ الْبَقَرَةِ',
-    ayahNumber: 286,
-    arabic: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',
-    urdu: 'اللہ کسی جان پر اس کی طاقت سے بڑھ کر بوجھ نہیں ڈالتا',
-    english: 'Allah does not burden a soul beyond that it can bear.',
+    ayahNumber: 183,
+    arabic:
+      'يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ',
+    urdu: 'اے ایمان والو! تم پر روزے فرض کیے گئے ہیں، جیسے تم سے پہلے لوگوں پر فرض کیے گئے تھے، تاکہ تم پرہیزگار بنو۔',
+    english:
+      'O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous.',
     revelationPlace: 'Madani',
+  },
+];
+
+export const HADITH_SAMPLES = [
+  {
+    sourceReference: 'Sahih al-Bukhari 1',
+    urdu: 'اعمال کا دارومدار نیتوں پر ہے، اور ہر شخص کو وہی ملے گا جس کی اس نے نیت کی۔',
+    english:
+      'Actions are judged by intentions, and each person will have only what they intended.',
+  },
+  {
+    sourceReference: 'Sahih al-Bukhari 13',
+    urdu: 'تم میں سے کوئی شخص اس وقت تک کامل مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔',
+    english:
+      'None of you truly believes until he loves for his brother what he loves for himself.',
+  },
+  {
+    sourceReference: 'Sahih al-Bukhari 10',
+    urdu: 'مسلمان وہ ہے جس کی زبان اور ہاتھ سے دوسرے مسلمان محفوظ رہیں۔',
+    english:
+      'A Muslim is one from whose tongue and hand other Muslims are safe.',
+  },
+  {
+    sourceReference: 'Mishkat al-Masabih 1957',
+    urdu: 'جنت کے آٹھ دروازے ہیں، ان میں ایک دروازہ ریان کہلاتا ہے، اس میں سے روزہ داروں کے سوا کوئی داخل نہیں ہوگا۔',
+    english:
+      'Paradise has eight gates, and one is called Ar-Rayyan. None will enter through it except those who fast.',
   },
 ];
 

@@ -12,6 +12,7 @@
 
   --font-clock: "Upper Clock", "Inter", ui-monospace, SFMono-Regular, monospace;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
 }
 
 @layer base {

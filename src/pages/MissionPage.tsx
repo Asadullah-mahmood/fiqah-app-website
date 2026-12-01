@@ -5,7 +5,6 @@ import { PageRoute } from '../types/fiqah';
 
 interface MissionPageProps {
   onNavigate: (page: PageRoute) => void;
-  onOpenDownload: () => void;
 }
 
 const MISSION_PILLARS = [
@@ -26,10 +25,7 @@ const MISSION_PILLARS = [
   },
 ];
 
-export const MissionPage: React.FC<MissionPageProps> = ({
-  onNavigate,
-  onOpenDownload,
-}) => {
+export const MissionPage: React.FC<MissionPageProps> = ({ onNavigate }) => {
   return (
     <main className="mx-auto max-w-[1376px] bg-[#FFFFFF] px-4 py-10 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -49,14 +45,15 @@ export const MissionPage: React.FC<MissionPageProps> = ({
             craftsmanship through modern software engineering.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={onOpenDownload}
+            <a
+              href="https://play.google.com/store/apps/details?id=com.rustinnovations.fiqah"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-[8px] bg-[#1B5E20] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2E7D32]"
             >
               <Download className="h-4 w-4" />
               <span>Download App</span>
-            </button>
+            </a>
             <button
               type="button"
               onClick={() => onNavigate('about')}

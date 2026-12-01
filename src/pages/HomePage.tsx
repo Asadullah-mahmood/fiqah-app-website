@@ -1,20 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowUp,
-  Calendar,
-  Check,
-  ChevronDown,
-  Clock,
   Download,
   Smartphone,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CountdownTimer } from '../components/CountdownTimer';
-import { ThreeQuranCanvas } from '../components/ThreeQuranCanvas';
-
-interface HomePageProps {
-  onOpenDownload: () => void;
-}
+import { HADITH_SAMPLES, QURAN_SAMPLES } from '../data/fiqahContent';
 
 interface ZigZagFeature {
   step: string;
@@ -73,79 +64,6 @@ const ZIGZAG_FEATURES: ZigZagFeature[] = [
   },
 ];
 
-type MilestoneState = 'completed' | 'ongoing' | 'upcoming';
-
-interface ProgressMilestone {
-  stage: string;
-  status: string;
-  state: MilestoneState;
-  summary: string;
-  details: string[];
-}
-
-const PROGRESS_TIMELINE: ProgressMilestone[] = [
-  {
-    stage: 'Research',
-    status: 'Completed',
-    state: 'completed',
-    summary:
-      'Completed scholarly review, script verification, and prayer calculation benchmarking.',
-    details: [
-      'Validated Uthmani and Indo-Pak Mushaf text alongside Urdu and English translation datasets.',
-      "Cross-checked Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, and Jami' at-Tirmidhi reference indexing.",
-      "Benchmarked astronomical prayer calculation methods across Hanafi, Shafi'i, ISNA, and MWL standards.",
-    ],
-  },
-  {
-    stage: 'Development',
-    status: 'Completed',
-    state: 'completed',
-    summary:
-      'Built core offline-first mobile architecture with responsive typography and Adhan scheduling.',
-    details: [
-      'Implemented 114-Surah reader with Juz navigation, smart verse bookmarks, and last-read tracking.',
-      'Engineered background Adhan notification triggers, real-time Qibla finder, and dual Hijri/Gregorian calendar sync.',
-      'Packaged compact local databases so Quran, Hadiths, and translations load instantaneously offline.',
-    ],
-  },
-  {
-    stage: 'Testing',
-    status: 'Completed',
-    state: 'completed',
-    summary:
-      'Finished multi-device functional, RTL rendering, and battery efficiency verification.',
-    details: [
-      'Tested Arabic Uthmani and Indo-Pak glyph shaping across Android and iOS screen densities.',
-      'Verified alarm precision and low-power scheduling across Doze and background restrictions.',
-      'Completed accessibility, font-scaling, and offline navigation regression checks.',
-    ],
-  },
-  {
-    stage: 'Pre-release',
-    status: 'On-going',
-    state: 'ongoing',
-    summary:
-      'Finalizing store assets, closed QA sign-off, and Play Store release bundle checks.',
-    details: [
-      'Running final release-candidate builds with Rust Innovations QA and early testers.',
-      'Polishing launch metadata, localization strings, and Play Console compliance artifacts.',
-      'Preparing staged rollout telemetry and crash-free stability thresholds.',
-    ],
-  },
-  {
-    stage: 'Beta Version Play Store',
-    status: 'Launching on 1 December 2026',
-    state: 'upcoming',
-    summary:
-      'Public Beta release opening on Google Play Store on 1 December 2026.',
-    details: [
-      'Full access to Namaz Time, Holy Quran, Hadiths, Multi-language Translations, and Hijri Calendar.',
-      'Completely ad-free public beta build with offline audio and scripture packs ready.',
-      'Direct community feedback channel ahead of global v1.0 expansion.',
-    ],
-  },
-];
-
 interface FeatureMockupVisualProps {
   src: string;
   alt: string;
@@ -161,7 +79,7 @@ const FeatureMockupVisual: React.FC<FeatureMockupVisualProps> = ({
 
   if (hasError) {
     return (
-      <div className="mx-auto flex h-[440px] w-full max-w-[440px] flex-col items-center justify-center rounded-[8px] bg-[#F7FAF7] p-8 text-center">
+      <div className="mx-auto flex h-[180px] w-full max-w-[440px] flex-col items-center justify-center rounded-[8px] bg-[#F7FAF7] p-3 text-center sm:h-[300px] sm:p-8 lg:h-[440px]">
         <Smartphone className="h-10 w-10 text-[#1B5E20]" />
         <p className="mt-3 text-sm font-semibold text-[#1A1A1A]">{title}</p>
         <p className="mt-1 text-xs text-[#4A554C]">App Interface Preview</p>
@@ -176,17 +94,15 @@ const FeatureMockupVisual: React.FC<FeatureMockupVisualProps> = ({
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
-        className="mx-auto block w-full max-w-[460px] object-contain sm:max-w-[500px] lg:max-w-[540px]"
+        className="mx-auto block h-[180px] w-full max-w-[460px] object-contain sm:h-[300px] sm:max-w-[500px] lg:h-[440px] lg:max-w-[540px]"
       />
     </div>
   );
 };
 
-export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
-  const [expandedMilestone, setExpandedMilestone] = useState<string | null>(
-    'Pre-release'
-  );
+export const HomePage: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [today, setToday] = useState(() => new Date());
 
   useEffect(() => {
     const handleScroll = () => {
@@ -197,96 +113,170 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const toggleMilestone = (stage: string) => {
-    setExpandedMilestone((prev) => (prev === stage ? null : stage));
-  };
+  useEffect(() => {
+    const now = new Date();
+    const nextUtcMidnight = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + 1
+    );
+    const timeoutId = window.setTimeout(
+      () => setToday(new Date()),
+      nextUtcMidnight - now.getTime()
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [today]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const dayNumber = Math.floor(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) /
+      86_400_000
+  );
+  const dailyVerse = QURAN_SAMPLES[dayNumber % QURAN_SAMPLES.length];
+  const dailyHadith = HADITH_SAMPLES[dayNumber % HADITH_SAMPLES.length];
+
   return (
     <main className="bg-[#FFFFFF]">
-      {/* Hero Launch Countdown + 3D Quran Visualization */}
-      <section className="mx-auto max-w-[1376px] px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-12">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
-          {/* Left Column */}
-          <div className="flex flex-col justify-center lg:col-span-6">
-            <div className="flex items-center gap-3">
-              <img
-                src="/assets/aistudio/Fiqha_app_logo_9e45ea1f.jpg"
-                alt="Fiqah App Logo"
-                referrerPolicy="no-referrer"
-                className="h-10 w-10 rounded-[8px] object-cover"
-              />
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-[#1B5E20]">
-                <span>Fiqah App</span>
-                <span aria-hidden="true">·</span>
-                <span>Release Date: 1 December 2026</span>
+      <section className="bg-[#F4FFF5]">
+        <div className="mx-auto max-w-[1376px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-[1.05fr_0.95fr] items-center gap-3 sm:gap-8 lg:gap-12">
+            <div className="min-w-0">
+              <h1 className="text-[clamp(1.3rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-tight text-[#1A1A1A] text-balance">
+                Fiqah — Complete Islamic Solution App
+              </h1>
+              <p className="mt-3 text-[11px] leading-relaxed text-[#4A554C] sm:mt-5 sm:text-sm lg:text-base">
+                Your trusted companion for the Holy Quran, authentic Hadiths,
+                accurate prayer times, and everyday Islamic knowledge.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.rustinnovations.fiqah"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#1B5E20] px-2.5 py-2 text-[10px] font-semibold text-white transition-colors hover:bg-[#2E7D32] sm:gap-2 sm:px-4 sm:text-sm"
+                >
+                  <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+                  Download App
+                </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById('features')
+                      ?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                  className="inline-flex items-center rounded-md border border-[#1B5E20] px-2.5 py-2 text-[10px] font-semibold text-[#1B5E20] transition-colors hover:bg-white sm:px-4 sm:text-sm"
+                >
+                  Explore Features
+                </button>
               </div>
             </div>
-
-            <h1
-              className="mt-5 font-bold tracking-tight text-[#1A1A1A] text-balance"
-              style={{
-                fontSize: 'clamp(2.15rem, 3.8vw, 3.35rem)',
-                lineHeight: 1.12,
-              }}
-            >
-              Fiqah — Complete Islamic Solution App
-            </h1>
-
-            {/* Animated Countdown Timer: Days : Hours : Minutes : Seconds */}
-            <div id="countdown" className="mt-6">
-              <h2 className="sr-only">Release Countdown for December 1, 2026</h2>
-              <CountdownTimer />
-            </div>
-
-            {/* Complete Islamic Solution Content */}
-            <div className="mt-6 space-y-3 text-sm leading-relaxed text-[#4A554C] sm:text-base">
-              <p>
-                Fiqah brings every pillar of daily Islamic practice into one
-                calm, ad-free mobile sanctuary. Built for clarity and offline
-                reliability, the app unites Namaz Time, the Holy Quran, verified
-                Hadiths, multi-language translations, and an integrated Hijri
-                calendar in a single complete Islamic solution.
-              </p>
-            </div>
-
-            <nav aria-label="Fiqah page sections" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[#1B5E20]">
-              <a href="#features" className="hover:underline">Core Features</a>
-              <a href="#showcase" className="hover:underline">Interactive 3D Showcase</a>
-              <a href="#countdown" className="hover:underline">Release Countdown</a>
-              <a href="#faq" className="hover:underline">FAQ</a>
-            </nav>
-
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={onOpenDownload}
-                className="inline-flex items-center gap-2 rounded-[8px] bg-[#1B5E20] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2E7D32] hover:shadow-md"
-              >
-                <Download className="h-4 w-4" />
-                <span>Download Info</span>
-              </button>
+            <div className="relative mx-auto flex aspect-square w-full max-w-[500px] items-center justify-center rounded-full bg-[#E8F8EB]">
+              <img
+                src="/assets/images/Hero.png"
+                alt="An open Quran with prayer beads on a wooden stand"
+                className="h-[96%] w-[96%] object-contain"
+              />
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Right Column: Interactive 3D Quran Visualization */}
-          <section
-            id="showcase"
-            aria-labelledby="showcase-heading"
-            className="flex flex-col items-stretch lg:col-span-6"
+      <section
+        aria-labelledby="daily-guidance-heading"
+        className="mx-auto max-w-[1376px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
+      >
+        <div className="text-center">
+          <h2
+            id="daily-guidance-heading"
+            className="text-xl font-bold tracking-tight text-[#1A1A1A] sm:text-3xl"
           >
-            <h2 id="showcase-heading" className="sr-only">
-              Interactive 3D Showcase
-            </h2>
-            <ThreeQuranCanvas
-              variant="parchment"
-              initialMode="mushaf"
-              className="w-full"
-            />
-          </section>
+            Daily Guidance
+          </h2>
+          <p className="mt-1 text-[10px] text-[#4A554C] sm:mt-2 sm:text-sm">
+            A daily reminder from the Quran and Sunnah.
+          </p>
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6">
+          <article className="min-w-0 rounded-xl bg-white p-3 shadow-[0_8px_24px_rgba(0,0,0,0.07)] sm:rounded-2xl sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[9px] font-semibold uppercase tracking-wide text-[#1B5E20] sm:text-xs">
+                  Quran
+                </p>
+                <h3 className="mt-0.5 text-xs font-bold text-[#1A1A1A] sm:text-lg">
+                  Verse of the Day
+                </h3>
+                <p className="mt-1 text-[9px] text-[#5A6B5C] sm:text-xs">
+                  {dailyVerse.surahName} · Ayah {dailyVerse.ayahNumber}
+                </p>
+              </div>
+              <img
+                src="/assets/images/Hero.png"
+                alt=""
+                className="h-12 w-12 shrink-0 object-contain sm:h-20 sm:w-20"
+              />
+            </div>
+            <p
+              lang="ar"
+              dir="rtl"
+              className="mt-2 text-right font-serif text-[14px] leading-[1.8] text-[#1A1A1A] sm:mt-4 sm:text-2xl"
+            >
+              {dailyVerse.arabic}
+            </p>
+            <p
+              lang="ur"
+              dir="rtl"
+              className="font-urdu mt-2 text-right text-[10px] leading-[2.2] text-[#4A554C] sm:mt-3 sm:text-base sm:leading-[2]"
+            >
+              {dailyVerse.urdu}
+            </p>
+            <p
+              lang="en"
+              className="mt-2 text-[10px] leading-relaxed text-[#4A554C] sm:text-sm"
+            >
+              {dailyVerse.english}
+            </p>
+          </article>
+
+          <article className="min-w-0 rounded-xl bg-white p-3 shadow-[0_8px_24px_rgba(0,0,0,0.07)] sm:rounded-2xl sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[9px] font-semibold uppercase tracking-wide text-[#1B5E20] sm:text-xs">
+                  Hadith
+                </p>
+                <h3 className="mt-0.5 text-xs font-bold text-[#1A1A1A] sm:text-lg">
+                  Hadith of the Day
+                </h3>
+                <p className="mt-1 text-[9px] text-[#5A6B5C] sm:text-xs">
+                  {dailyHadith.sourceReference}
+                </p>
+              </div>
+              <img
+                src="/assets/images/Hadees_card.jpg"
+                alt=""
+                className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-20 sm:w-20"
+              />
+            </div>
+            <p
+              lang="ur"
+              dir="rtl"
+              className="font-urdu mt-2 text-right text-[10px] leading-[2.2] text-[#1A1A1A] sm:mt-4 sm:text-base sm:leading-[2]"
+            >
+              {dailyHadith.urdu}
+            </p>
+            <p
+              lang="en"
+              className="mt-2 text-[10px] leading-relaxed text-[#4A554C] sm:text-sm"
+            >
+              {dailyHadith.english}
+            </p>
+          </article>
+
         </div>
       </section>
 
@@ -294,7 +284,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
       <section
         id="features"
         aria-labelledby="features-heading"
-        className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+        className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-20"
       >
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -303,22 +293,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto max-w-2xl text-center"
         >
-          <p className="text-xs font-semibold tracking-widest text-[#1B5E20] uppercase">
+          <p className="text-[9px] font-semibold tracking-widest text-[#1B5E20] uppercase sm:text-xs">
             Complete Islamic Solution
           </p>
           <h2
             id="features-heading"
-            className="mt-2 text-3xl font-bold tracking-tight text-[#1A1A1A] text-balance sm:text-4xl"
+            className="mt-2 text-xl font-bold tracking-tight text-[#1A1A1A] text-balance sm:text-3xl lg:text-4xl"
           >
             Core Features
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#4A554C] sm:text-base">
+          <p className="mt-2 text-[10px] leading-relaxed text-[#4A554C] sm:mt-3 sm:text-sm lg:text-base">
             Thoughtfully crafted tools for daily worship, scripture study, and
             Islamic scheduling without clutter or distractions.
           </p>
         </motion.div>
 
-        <div className="mt-12 space-y-12 lg:mt-16 lg:space-y-16">
+        <div className="mt-8 space-y-8 sm:mt-12 sm:space-y-12 lg:mt-16 lg:space-y-16">
           {ZIGZAG_FEATURES.map((feature) => {
             const mockupFirstDesktop = feature.mockupSide === 'left';
 
@@ -329,29 +319,33 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8"
+                className="grid grid-cols-2 items-center gap-2 sm:gap-6 lg:grid-cols-12 lg:gap-8"
               >
                 {/* Title & Description Column */}
                 <div
-                  className={`order-1 lg:col-span-5 ${
-                    mockupFirstDesktop ? 'lg:order-2' : 'lg:order-1'
+                  className={`min-w-0 lg:col-span-5 ${
+                    mockupFirstDesktop
+                      ? 'order-2 lg:order-2'
+                      : 'order-1 lg:order-1'
                   }`}
                 >
-                  <span className="font-clock text-sm font-bold tracking-wider text-[#1B5E20]">
+                  <span className="font-clock text-[9px] font-bold tracking-wider text-[#1B5E20] sm:text-sm">
                     {feature.step}
                   </span>
-                  <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#1A1A1A] text-balance sm:text-3xl">
+                  <h3 className="mt-1 text-[13px] font-bold tracking-tight text-[#1A1A1A] text-balance sm:mt-2 sm:text-xl lg:text-3xl">
                     {feature.title}
                   </h3>
-                  <p className="mt-3.5 text-base leading-relaxed text-[#4A554C]">
+                  <p className="mt-2 text-[10px] leading-[1.4] text-[#4A554C] sm:mt-3.5 sm:text-sm lg:text-base">
                     {feature.description}
                   </p>
                 </div>
 
                 {/* Larger Static Mockup Visual Column */}
                 <div
-                  className={`order-2 lg:col-span-7 ${
-                    mockupFirstDesktop ? 'lg:order-1' : 'lg:order-2'
+                  className={`min-w-0 lg:col-span-7 ${
+                    mockupFirstDesktop
+                      ? 'order-1 lg:order-1'
+                      : 'order-2 lg:order-2'
                   }`}
                 >
                   <FeatureMockupVisual
@@ -367,259 +361,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenDownload }) => {
       </section>
 
       <section
-        id="faq"
-        aria-labelledby="faq-heading"
-        className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+        aria-label="Ayat al-Kursi calligraphy"
+        className="flex justify-center px-4 py-8 sm:py-12"
       >
-        <div className="mx-auto max-w-3xl">
-          <h2
-            id="faq-heading"
-            className="text-center text-3xl font-bold tracking-tight text-[#1A1A1A] sm:text-4xl"
-          >
-            Frequently Asked Questions
-          </h2>
-          <div className="mt-8 space-y-4">
-            <details className="rounded-[8px] border border-[#1B5E20]/20 bg-[#FFFFFF] p-5">
-              <summary className="cursor-pointer font-semibold text-[#1B5E20]">
-                <h3 className="inline font-semibold">When will the Fiqah app launch?</h3>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-[#4A554C]">
-                Fiqah is planned to launch on 1 December 2026. Official
-                download links will be shared when the app is available.
-              </p>
-            </details>
-            <details className="rounded-[8px] border border-[#1B5E20]/20 bg-[#FFFFFF] p-5">
-              <summary className="cursor-pointer font-semibold text-[#1B5E20]">
-                <h3 className="inline font-semibold">Which features are included in Fiqah?</h3>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-[#4A554C]">
-                The planned feature set includes prayer times, Qibla direction,
-                Quran reading, Hadith collections, Arabic, Urdu, and English
-                translations, and a Hijri calendar.
-              </p>
-            </details>
-            <details className="rounded-[8px] border border-[#1B5E20]/20 bg-[#FFFFFF] p-5">
-              <summary className="cursor-pointer font-semibold text-[#1B5E20]">
-                <h3 className="inline font-semibold">Is this app totally free?</h3>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-[#4A554C]">
-                Yes, the Fiqah App is totally free to use. You can use all features of this app without any cost. There are no in-app purchases or subscriptions.
-              </p>
-            </details>
-          
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Borderless Vertical Development Progress Timeline with Animated Dotted Track */}
-      <section
-        id="progress"
-        aria-labelledby="progress-heading"
-        className="mx-auto max-w-[1376px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
-      >
-        <div className="mx-auto max-w-2xl">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center"
-          >
-            <p className="text-xs font-semibold tracking-widest text-[#1B5E20] uppercase">
-              Release Roadmap
-            </p>
-            <h2
-              id="progress-heading"
-              className="mt-2 text-3xl font-bold tracking-tight text-[#1A1A1A] text-balance sm:text-4xl"
-            >
-              Development Progress
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#4A554C] sm:text-base">
-              Click any milestone below to inspect technical progress and release
-              notes ahead of our 1 December 2026 Beta launch.
-            </p>
-          </motion.div>
-
-          <ol className="relative mt-12">
-            {PROGRESS_TIMELINE.map((item, index) => {
-              const isCompleted = item.state === 'completed';
-              const isOngoing = item.state === 'ongoing';
-              const isUpcoming = item.state === 'upcoming';
-              const isExpanded = expandedMilestone === item.stage;
-              const isLast = index === PROGRESS_TIMELINE.length - 1;
-              // Segments connecting Research -> Development -> Testing -> Pre-release animate in emerald green
-              const isActiveTrackSegment = !isLast && !isOngoing && !isUpcoming;
-
-              return (
-                <li
-                  key={item.stage}
-                  className={`relative pl-12 sm:pl-14 ${isLast ? 'pb-0' : 'pb-6'}`}
-                >
-                  {/* Vertical Dotted Line Connector to the Next Milestone */}
-                  {!isLast && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-12 bottom-0 left-[16px] w-[4px] sm:top-[52px] sm:left-[18px]"
-                    >
-                      {/* Muted Light Grey Base Dotted Track */}
-                      <div
-                        className="h-full w-full"
-                        style={{
-                          backgroundImage:
-                            'radial-gradient(circle, #D1D5DB 1.75px, transparent 1.75px)',
-                          backgroundSize: '4px 10px',
-                          backgroundRepeat: 'repeat-y',
-                        }}
-                      />
-
-                      {/* Animated #1B5E20 Emerald Dotted Track Filling Top -> Pre-release */}
-                      {isActiveTrackSegment && (
-                        <motion.div
-                          initial={{ clipPath: 'inset(0 0 100% 0)' }}
-                          whileInView={{ clipPath: 'inset(0 0 0% 0)' }}
-                          viewport={{ once: true, amount: 0.2 }}
-                          transition={{
-                            duration: 0.45,
-                            delay: index * 0.25,
-                            ease: 'easeOut',
-                          }}
-                          className="absolute inset-0 h-full w-full"
-                          style={{
-                            backgroundImage:
-                              'radial-gradient(circle, #1B5E20 1.75px, transparent 1.75px)',
-                            backgroundSize: '4px 10px',
-                            backgroundRepeat: 'repeat-y',
-                          }}
-                        />
-                      )}
-                    </div>
-                  )}
-
-                  {/* Milestone Node */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-2.5 left-0 flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10 ${
-                      isUpcoming
-                        ? 'bg-[#F3F4F6] text-[#9CA3AF]'
-                        : 'bg-[#1B5E20] text-white'
-                    }`}
-                  >
-                    {isOngoing && (
-                      <motion.span
-                        animate={{
-                          scale: [1, 1.45, 1],
-                          opacity: [0.55, 0, 0.55],
-                        }}
-                        transition={{
-                          duration: 2.2,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }}
-                        className="absolute inset-0 rounded-full bg-[#1B5E20]/35"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center justify-center">
-                      {isCompleted ? (
-                        <Check className="h-4 w-4" />
-                      ) : isOngoing ? (
-                        <Clock className="h-4 w-4" />
-                      ) : (
-                        <Calendar className="h-4 w-4" />
-                      )}
-                    </span>
-                  </span>
-
-                  {/* Interactive Borderless Accordion Trigger */}
-                  <button
-                    type="button"
-                    onClick={() => toggleMilestone(item.stage)}
-                    aria-expanded={isExpanded}
-                    className={`w-full rounded-[8px] px-4 py-3 text-left transition-colors duration-200 ${
-                      isUpcoming
-                        ? isExpanded
-                          ? 'bg-[#F9FAFB]'
-                          : 'bg-transparent hover:bg-[#F9FAFB]'
-                        : isExpanded
-                        ? 'bg-[#F7FAF7]'
-                        : 'bg-transparent hover:bg-[#F7FAF7]/75'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                        <h3
-                          className={`text-lg font-semibold sm:text-xl ${
-                            isUpcoming ? 'text-[#9CA3AF]' : 'text-[#1B5E20]'
-                          }`}
-                        >
-                          {item.stage}
-                        </h3>
-                        <span
-                          className={`text-sm font-semibold ${
-                            isUpcoming ? 'text-[#9CA3AF]' : 'text-[#1B5E20]'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </div>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                          isUpcoming ? 'text-[#9CA3AF]' : 'text-[#1B5E20]'
-                        } ${isExpanded ? 'rotate-180' : ''}`}
-                      />
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{
-                            duration: 0.25,
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className="overflow-hidden"
-                        >
-                          <div
-                            className={`pt-3 text-sm ${
-                              isUpcoming ? 'text-[#9CA3AF]' : 'text-[#4A554C]'
-                            }`}
-                          >
-                            <p
-                              className={`font-medium ${
-                                isUpcoming ? 'text-[#6B7280]' : 'text-[#1A1A1A]'
-                              }`}
-                            >
-                              {item.summary}
-                            </p>
-                            <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed sm:text-sm">
-                              {item.details.map((detail) => (
-                                <li
-                                  key={detail}
-                                  className="flex items-start gap-2"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
-                                      isUpcoming
-                                        ? 'bg-[#D1D5DB]'
-                                        : 'bg-[#1B5E20]'
-                                    }`}
-                                  />
-                                  <span>{detail}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <img
+          src="/assets/images/ayat-tul-kursi.png"
+          alt="Ayat al-Kursi Arabic calligraphy"
+          className="h-72 w-72 object-contain mix-blend-multiply sm:h-96 sm:w-96"
+        />
       </section>
 
       {/* Smooth Floating Scroll-to-Top Button */}

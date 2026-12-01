@@ -1,7 +1,13 @@
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { renderToString } from 'react-dom/server';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import App from '../src/App.tsx';
 
@@ -38,17 +44,27 @@ dom.window.matchMedia =
 
 const routes = [
   { file: 'dist/index.html', pathname: '/' },
+  { file: 'dist/about/index.html', pathname: '/about/' },
+  { file: 'dist/contact/index.html', pathname: '/contact/' },
+  { file: 'dist/mission/index.html', pathname: '/mission/' },
+  { file: 'dist/updates/index.html', pathname: '/updates/' },
   { file: 'dist/privacy/index.html', pathname: '/privacy/' },
   { file: 'dist/terms/index.html', pathname: '/terms/' },
   { file: 'dist/delete-account/index.html', pathname: '/delete-account/' },
 ];
 
+const templatePath = resolve(process.cwd(), 'dist/index.html');
+
 for (const route of routes) {
   dom.window.history.replaceState({}, '', route.pathname);
 
   const indexPath = resolve(process.cwd(), route.file);
+  mkdirSync(dirname(indexPath), { recursive: true });
+  if (!existsSync(indexPath)) {
+    copyFileSync(templatePath, indexPath);
+  }
   const html = readFileSync(indexPath, 'utf8');
-  const renderedApp = renderToStaticMarkup(<App />);
+  const renderedApp = renderToString(<App />);
   const prerenderedHtml = html.replace(
     '<div id="root"></div>',
     `<div id="root">${renderedApp}</div>`
